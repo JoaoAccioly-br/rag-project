@@ -1,0 +1,156 @@
+# Full-stack Docker Compose setup for the RAG & Agentic RAG platform.
+#
+# Full containerized stack (Postgres + Redis + Ollama + Migrations + API + ARQ Worker):
+#   docker compose up -d --build
+#
+# Infrastructure-only (for local hot-reload development with `uv run uvicorn` / `uv run arq`):
+#   docker compose up -d postgres redis ollama ollama-pull
+
+x-app-common: &app-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: rag-platform:local
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    # Override host-oriented `.env` URLs so containers communicate over the Docker network.
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rag}:${POSTGRES_PASSWORD:-rag}@postgres:5432/${POSTGRES_DB:-rag}
+    REDIS_URL: redis://redis:6379/0
+    OLLAMA_BASE_URL: http://ollama:11434
+    STORAGE_DIR: /app/storage
+  volumes:
+    - app_storage:/app/storage
+
+services:
+  postgres:
+    # Official pgvector image ships PostgreSQL 16 with the `vector` extension pre-compiled.
+    image: pgvector/pgvector:pg16
+    container_name: rag-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rag}
+      POSTGRES_DB: ${POSTGRES_DB:-rag}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rag} -d ${POSTGRES_DB:-rag}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    # Used for /health, ARQ background job queue, and the semantic answer cache.
+    image: redis:7-alpine
+    container_name: rag-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: rag-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama  # downloaded models survive container restarts
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # One-shot helper: waits for Ollama to be healthy, pulls the embedding model
+  # (and the chat model too if `LLM_PROVIDER=ollama`), then exits.
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: rag-ollama-pull
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-embeddinggemma-2:270m}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:-gemini-2.5-flash}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        ollama pull "$$EMBEDDING_MODEL"
+        if [ "$$LLM_PROVIDER" = "ollama" ]; then
+          ollama pull "$$LLM_MODEL"
+        fi
+    restart: "no"
+
+  # One-shot migration runner: applies Alembic migrations before API & worker start.
+  migrate:
+    <<: *app-common
+    container_name: rag-migrate
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # FastAPI application server (Swagger UI at http://localhost:8000/docs).
+  api:
+    <<: *app-common
+    container_name: rag-api
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # ARQ asynchronous document ingestion worker + stuck-job recovery cron.
+  worker:
+    <<: *app-common
+    container_name: rag-worker
+    command: ["arq", "app.workers.arq_worker.WorkerSettings"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  ollama_data:
+  app_storage:

@@ -1,0 +1,49 @@
+[project]
+name = "rag-project"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.14.0",
+    "arq>=0.26.0",
+    "fastapi>=0.115.0",
+    "langchain-core>=1.8.5",
+    "langchain-google-genai>=4.5.3",
+    "langchain-ollama>=1.2.0",
+    "langchain-openai>=1.8.5",
+    "langchain-text-splitters>=1.2.0",
+    "langgraph>=1.2.25",
+    "numpy>=2.5.5",
+    "pgvector>=0.3.6",
+    "psycopg[binary]>=3.2.0",
+    "pydantic-settings>=2.6.0",
+    "pymupdf>=2.2",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.12",
+    "redis>=4.6.0",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "uvicorn[standard]>=0.32.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "integration: tests that require running Docker services (PostgreSQL+pgvector, Redis)",
+]

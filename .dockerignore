@@ -1,0 +1,25 @@
+# Git & metadata
+.git
+.gitignore
+.github
+
+# Local Python environments & caches
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+
+# Secrets & local runtime files
+.env
+storage/
+
+# Docs, tests, evals, and local scratch tooling (not needed inside runtime image)
+tests/
+evals/
+docs/
+playground/
+skills/
+graphify-out/
+*.md

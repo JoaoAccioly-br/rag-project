@@ -1,0 +1,266 @@
+{
+  "name": "aurora_x2_rag_eval_v1",
+  "description": "Evaluation dataset measuring Recall@5 / MRR@5 (Vector-only vs. FTS-only vs. Hybrid RRF) and Semantic Cache Hit/Miss performance.",
+  "corpus_files": [
+    "playground/sample_docs/aurora_x2_manual.md",
+    "evals/corpus/lumetta_service_bulletin.md"
+  ],
+  "retrieval_cases": [
+    {
+      "id": "ret-01",
+      "category": "exact_code",
+      "question": "What causes error code E04 and how do I resolve it?",
+      "expected_answer": "Error E04 means the orange transport clip is still installed under the drip tray; remove it.",
+      "expected_source": "aurora_x2_manual.md",
+      "required_substrings": ["E04", "transport clip"]
+    },
+    {
+      "id": "ret-02",
+      "category": "exact_code",
+      "question": "What should I do when error E07 appears on the screen?",
+      "expected_answer": "E07 indicates brew boiler overheating; switch off the machine, let it cool for 30 minutes, then switch on again.",
+      "expected_source": "aurora_x2_manual.md",
+      "required_substrings": ["E07", "30 minutes"]
+    },
+    {
+      "id": "ret-03",
+      "category": "exact_code",
+      "question": "What does technician diagnostic code S-402 indicate?",
+      "expected_answer": "S-402 indicates Hall-effect flow-meter drift exceeding 12% variance; flush the inlet line and replace sensor FLW-HAL-09 if needed.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["S-402", "FLW-HAL-09"]
+    },
+    {
+      "id": "ret-04",
+      "category": "exact_code",
+      "question": "Which PCB connector should technicians inspect for service code S-401?",
+      "expected_answer": "For S-401 (brew boiler NTC thermistor open circuit), inspect harness connector J14 on the main PCB (nominal 10 kOhm at 25 C).",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["S-401", "J14"]
+    },
+    {
+      "id": "ret-05",
+      "category": "sku_lookup",
+      "question": "What is the factory SKU and torque spec for the conical ceramic burr replacement?",
+      "expected_answer": "SKU LM-BURR-54C (54 mm conical ceramic burr set), rated for 1,200 kg of beans with 4.5 Nm torque on carrier screws.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["LM-BURR-54C", "4.5 Nm"]
+    },
+    {
+      "id": "ret-06",
+      "category": "sku_lookup",
+      "question": "Which part SKU corresponds to the 9 bar over-pressure valve?",
+      "expected_answer": "SKU VLV-OPV-9B is the brass over-pressure expansion valve calibrated to 9.0 bar.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["VLV-OPV-9B", "9.0 bar"]
+    },
+    {
+      "id": "ret-07",
+      "category": "sku_lookup",
+      "question": "What fixes were included in firmware FW-2.4.1b?",
+      "expected_answer": "FW-2.4.1b fixed Android 15 Bluetooth pairing timeouts, TasteLoop profile switching errors, and false-positive E07 alerts.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["FW-2.4.1b", "Android 15"]
+    },
+    {
+      "id": "ret-08",
+      "category": "sku_lookup",
+      "question": "What idle wattage does Eco Standby achieve in FW-2.5.0-rc2?",
+      "expected_answer": "Eco Standby in FW-2.5.0-rc2 drops idle consumption from 14 W to 1.8 W after 20 minutes of inactivity.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["FW-2.5.0-rc2", "1.8 W"]
+    },
+    {
+      "id": "ret-09",
+      "category": "semantic_paraphrase",
+      "question": "Can I plug this espresso maker into a standard North American 110V electrical outlet?",
+      "expected_answer": "No, the Aurora X2 requires 220-240 V and is not compatible with 110-127 V outlets (the Aurora X2-L is planned for those markets).",
+      "expected_source": "aurora_x2_manual.md",
+      "required_substrings": ["110", "Aurora X2-L"]
+    },
+    {
+      "id": "ret-10",
+      "category": "semantic_paraphrase",
+      "question": "How many user star ratings are needed before the machine starts auto-tuning grind and temperature?",
+      "expected_answer": "TasteLoop begins small adjustments after collecting 15 ratings for a drink.",
+      "expected_source": "aurora_x2_manual.md",
+      "required_substrings": ["TasteLoop", "15 ratings"]
+    },
+    {
+      "id": "ret-11",
+      "category": "semantic_paraphrase",
+      "question": "Is it safe to wash the removable brew group in a dishwasher with detergent?",
+      "expected_answer": "No; rinse it under lukewarm water only, never put it in a dishwasher, and never use soap.",
+      "expected_source": "aurora_x2_manual.md",
+      "required_substrings": ["dishwasher", "soap"]
+    },
+    {
+      "id": "ret-12",
+      "category": "semantic_paraphrase",
+      "question": "How long does the warranty last if I register my purchase inside the companion app?",
+      "expected_answer": "The base 26-month warranty extends to 36 months when registered in the Lumetta Brew app within 30 days.",
+      "expected_source": "aurora_x2_manual.md",
+      "required_substrings": ["26-month", "36 months"]
+    },
+    {
+      "id": "ret-13",
+      "category": "procedural",
+      "question": "How often does the Aurora X2 require descaling when an AquaPure water filter is installed?",
+      "expected_answer": "With an AquaPure filter installed, the descaling interval extends from 240 to 320 brewing cycles.",
+      "expected_source": "aurora_x2_manual.md",
+      "required_substrings": ["AquaPure", "320 brewing cycles"]
+    },
+    {
+      "id": "ret-14",
+      "category": "procedural",
+      "question": "What happens if I keep brewing and ignore the descaling warning for too long?",
+      "expected_answer": "Ignoring the descaling request for more than 50 additional cycles locks brewing until descaling is completed.",
+      "expected_source": "aurora_x2_manual.md",
+      "required_substrings": ["50 additional cycles", "locks brewing"]
+    },
+    {
+      "id": "ret-15",
+      "category": "procedural",
+      "question": "What steps are required before shipping an Aurora X2 back for RMA service?",
+      "expected_answer": "Run the Winterize / Empty Boilers routine, reinstall orange transport clip CLP-TRN-ORG, and pack only the chassis and power cord.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["Empty Boilers", "CLP-TRN-ORG"]
+    },
+    {
+      "id": "ret-16",
+      "category": "procedural",
+      "question": "What temperature range is allowed for steaming milk drinks?",
+      "expected_answer": "Default milk temperature is 62 C with an allowed range of 55 C to 70 C.",
+      "expected_source": "aurora_x2_manual.md",
+      "required_substrings": ["62", "55", "70"]
+    },
+    {
+      "id": "ret-17",
+      "category": "multilingual",
+      "question": "Como fazer a descalcificacao preventiva em regioes com agua dura?",
+      "expected_answer": "Usar a solucao DSC-250ML a cada 160 ciclos para evitar acumulo de calcario na valvula VLV-OPV-9B.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["DSC-250ML", "VLV-OPV-9B"]
+    },
+    {
+      "id": "ret-18",
+      "category": "multilingual",
+      "question": "Qual codigo de subtensao aparece no log ao ligar a Aurora X2 em 127 V?",
+      "expected_answer": "Registra o codigo de subtensao S-420 no log interno e impede o aquecimento da caldeira de vapor.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["S-420", "127 V"]
+    }
+  ],
+  "cache_pairs": [
+    {
+      "id": "cache-01",
+      "original_question": "How long is the warranty on the Aurora X2?",
+      "paraphrase_question": "What is the warranty period for the Aurora X2?",
+      "negative_question": "What is the water tank capacity of the Aurora X2?"
+    },
+    {
+      "id": "cache-02",
+      "original_question": "What causes error code E04?",
+      "paraphrase_question": "Why am I seeing error E04 on the Aurora X2?",
+      "negative_question": "What does error code E11 mean?"
+    },
+    {
+      "id": "cache-03",
+      "original_question": "How often should I replace the AquaPure water filter?",
+      "paraphrase_question": "When do I need to change the AquaPure filter cartridge?",
+      "negative_question": "How many coffee pucks fit in the grounds container?"
+    },
+    {
+      "id": "cache-04",
+      "original_question": "How long does the descaling program take?",
+      "paraphrase_question": "What is the duration of a descaling cycle?",
+      "negative_question": "How noisy is the grinder in decibels?"
+    },
+    {
+      "id": "cache-05",
+      "original_question": "Can I use ground coffee in the bean hopper?",
+      "paraphrase_question": "Is it okay to put pre-ground coffee into the hopper?",
+      "negative_question": "What email address does Lumetta support use?"
+    },
+    {
+      "id": "cache-06",
+      "original_question": "What SKU is the ceramic burr replacement set?",
+      "paraphrase_question": "Which part number is used to order replacement ceramic burrs?",
+      "negative_question": "What changes were introduced in firmware FW-2.5.0-rc2?"
+    }
+  ],
+  "agentic_cases": [
+    {
+      "id": "agent-01",
+      "category": "ambiguous_troubleshooting",
+      "question": "My coffee machine completely locked me out from brewing after I ignored a maintenance warning — why did that happen and how do I unlock it?",
+      "answerable": true,
+      "expected_answer": "Ignoring the descaling request for more than 50 additional cycles locks brewing until a descaling cycle is completed.",
+      "expected_source": "aurora_x2_manual.md",
+      "required_substrings": ["50", "descal"]
+    },
+    {
+      "id": "agent-02",
+      "category": "ambiguous_troubleshooting",
+      "question": "My Android 15 phone keeps timing out during initial Bluetooth setup with the companion app — did Lumetta release a fix for this?",
+      "answerable": true,
+      "expected_answer": "Yes, Firmware FW-2.4.1b fixed the Android 15 Bluetooth pairing timeout during initial Lumetta Brew onboarding.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["FW-2.4.1b", "Android 15"]
+    },
+    {
+      "id": "agent-03",
+      "category": "cross_lingual_indirect",
+      "question": "What internal log code gets recorded if someone plugs the 220V espresso robot into a 127V Brazilian outlet?",
+      "answerable": true,
+      "expected_answer": "Plugging into 127 V prevents the steam boiler from heating and logs undervoltage code S-420.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["S-420", "127"]
+    },
+    {
+      "id": "agent-04",
+      "category": "procedural_indirect",
+      "question": "Before mailing my unit back to Porto Alegre for warranty repair, what must I drain and what orange part goes back under the tray?",
+      "answerable": true,
+      "expected_answer": "Run the Empty Boilers / Winterize routine and reinstall the orange transport clip (CLP-TRN-ORG) under the drip tray.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["Boilers", "CLP-TRN-ORG"]
+    },
+    {
+      "id": "agent-05",
+      "category": "ambiguous_troubleshooting",
+      "question": "The bench menu is reporting >12% flow-meter impeller variance across shots — which service code and replacement sensor apply?",
+      "answerable": true,
+      "expected_answer": "Service code S-402 indicates Hall-effect flow-meter drift (>12% variance); replace sensor FLW-HAL-09 if needed.",
+      "expected_source": "lumetta_service_bulletin.md",
+      "required_substrings": ["S-402", "FLW-HAL-09"]
+    },
+    {
+      "id": "agent-06",
+      "category": "out_of_scope",
+      "question": "What is the official retail price in USD for the upcoming Aurora X2-L?",
+      "answerable": false,
+      "expected_answer": "I could not find this in the provided documents.",
+      "expected_source": null,
+      "required_substrings": []
+    },
+    {
+      "id": "agent-07",
+      "category": "out_of_scope",
+      "question": "How do I pair the Aurora X2 with Apple HomeKit or Matter smart-home hubs?",
+      "answerable": false,
+      "expected_answer": "I could not find this in the provided documents.",
+      "expected_source": null,
+      "required_substrings": []
+    },
+    {
+      "id": "agent-08",
+      "category": "out_of_scope",
+      "question": "Does Lumetta Appliances offer a trade-in discount if I send in an old Nespresso machine?",
+      "answerable": false,
+      "expected_answer": "I could not find this in the provided documents.",
+      "expected_source": null,
+      "required_substrings": []
+    }
+  ]
+}
